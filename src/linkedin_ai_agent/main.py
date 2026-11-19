@@ -8,5 +8,6 @@ initial_state = {
 
 result = graph.invoke(initial_state)
 
-print("\nFinal state:\n")
+print("\nFINAL STATE:\n")
+
 print(result)

@@ -6,6 +6,7 @@ class LinkedInAgentState(TypedDict):
     user_input: str 
     research_results: list[dict]
     analyst_analysis: str
+    content_plan : dict
 
 
     

@@ -1,6 +1,7 @@
 from .state import LinkedInAgentState
 from ..tools.web_search import search_web
 from ..agents.research_analyst import analyze_research
+from ..agents.content_planner import plan_content
 
 def manual_node(state: LinkedInAgentState) -> LinkedInAgentState:
     print("Manual mode selected.")
@@ -39,3 +40,17 @@ def analysis_node(state: LinkedInAgentState):
     analysis = analyze_research(query, research_results)
 
     return {"analyst_analysis": analysis}
+
+def planner_node(state: LinkedInAgentState):
+
+    print("Planner node executing...")
+
+    plan = plan_content(
+        query=state["user_input"],
+        analyst_analysis=state["analyst_analysis"],
+        research_results=state["research_results"],
+    )
+
+    print("Planner finished.")
+
+    return {"content_plan": plan.model_dump()}
