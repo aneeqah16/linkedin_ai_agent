@@ -1,10 +1,33 @@
-from langgraph.graph import StateGraph , START, END
+from langgraph.graph import StateGraph, START, END
+
 from .state import LinkedInAgentState
-from .nodes import input_node
+from .nodes import input_node, manual_node, autonomous_node
+from .edges import route_mode
+
 
 builder = StateGraph(LinkedInAgentState)
+
+
 builder.add_node("input_node", input_node)
+builder.add_node("manual_node", manual_node)
+builder.add_node("autonomous_node", autonomous_node)
+
+
 builder.add_edge(START, "input_node")
-builder.add_edge("input_node", END)
+
+
+builder.add_conditional_edges(
+    "input_node",
+    route_mode,
+    {
+        "manual": "manual_node",
+        "autonomous": "autonomous_node",
+    }
+)
+
+
+builder.add_edge("manual_node", END)
+builder.add_edge("autonomous_node", END)
+
 
 graph = builder.compile()
