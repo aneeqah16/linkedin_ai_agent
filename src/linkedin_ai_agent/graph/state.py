@@ -4,6 +4,7 @@ from typing import TypedDict
 class LinkedInAgentState(TypedDict):
     mode: str 
     user_input: str 
+    research_results: list[dict]
 
 
     

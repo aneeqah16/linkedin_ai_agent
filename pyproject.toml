@@ -12,6 +12,7 @@ dependencies = [
     "langchain-google-genai>=4.5.1",
     "langgraph>=1.2.23",
     "python-dotenv>=1.2.4",
+    "tavily-python>=0.8.5",
 ]
 
 [project.scripts]

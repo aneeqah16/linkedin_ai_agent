@@ -1,4 +1,5 @@
 from .state import LinkedInAgentState
+from ..tools.web_search import search_web
 
 def manual_node(state: LinkedInAgentState) -> LinkedInAgentState:
     print("Manual mode selected.")
@@ -20,3 +21,11 @@ def input_node(state: LinkedInAgentState) -> LinkedInAgentState:
     user_input = state["user_input"]
 
     return {"mode": mode, "user_input": user_input}
+
+def research_node(state: LinkedInAgentState):
+
+    query = state["user_input"]
+
+    results = search_web(query)
+
+    return {"research_results": results}
