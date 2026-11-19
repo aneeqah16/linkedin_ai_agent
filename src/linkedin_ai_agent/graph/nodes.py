@@ -1,5 +1,6 @@
 from .state import LinkedInAgentState
 from ..tools.web_search import search_web
+from ..agents.research_analyst import analyze_research
 
 def manual_node(state: LinkedInAgentState) -> LinkedInAgentState:
     print("Manual mode selected.")
@@ -29,3 +30,12 @@ def research_node(state: LinkedInAgentState):
     results = search_web(query)
 
     return {"research_results": results}
+
+def analysis_node(state: LinkedInAgentState):
+
+    query = state["user_input"]
+    research_results = state["research_results"]
+
+    analysis = analyze_research(query, research_results)
+
+    return {"analyst_analysis": analysis}
