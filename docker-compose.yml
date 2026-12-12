@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    container_name: linkedin_agent_postgres
+    environment:
+      POSTGRES_USER: linkedin_user
+      POSTGRES_PASSWORD: linkedinpass
+      POSTGRES_DB: linkedin_agent_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:

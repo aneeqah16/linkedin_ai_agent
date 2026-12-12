@@ -1,0 +1,177 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinkedIn AI Content Agent</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <h2>ContentAI</h2>
+
+        <nav>
+            <a href="#" class="active" id="dashboard-link">Dashboard</a>
+            <a href="#" id="create-link">Create Content</a>
+            <a href="#" id="history-link">History</a>
+        </nav>
+
+            <div class="sidebar-footer">
+                <p>LinkedIn AI Agent</p>
+                <span>Your AI content workspace</span>
+            </div>
+        </aside>
+
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <header class="topbar" id = "dashboard-section">
+                <div>
+                    <h1>Dashboard</h1>
+                    <p>Create thoughtful LinkedIn content with AI.</p>
+                </div>
+
+                
+            <div class="user-profile">
+                <span>AI</span>
+            </div>
+
+            <div class="linkedin-connection">
+                <span id="linkedin-status">Checking LinkedIn connection...</span>
+                <button id="linkedin-connect-btn">Connect LinkedIn</button>
+            </div>
+
+            </header>
+
+
+            <!-- Content Generation Section -->
+            <section class="generation-section" id="create-section">
+
+                <div class="section-heading">
+                    <h2>Create a LinkedIn Post</h2>
+                    <p>Choose your workflow and enter a topic.</p>
+                </div>
+
+                <div class="form-card">
+
+                    <label for="mode">Generation Mode</label>
+
+                    <select id="mode">
+                        <option value="manual">Manual Mode</option>
+                        <option value="autonomous">Autonomous Mode</option>
+                    </select>
+
+                    <label for="topic">What would you like to write about?</label>
+
+                    <textarea
+                        id="topic"
+                        placeholder="Example: Latest developments in Agentic AI..."
+                        rows="5"
+                    ></textarea>
+
+                    <button id="generate-btn">
+                        Generate Post
+                    </button>
+                    <div id="loading-status" class="loading-status" style="display: none;">
+                        <div class="loader"></div>
+                        <p id="loading-message">Starting your AI agent...</p>
+                    </div>
+                    <p id="status-message"></p>
+
+                </div>
+
+            </section>
+
+
+            <!-- Generated Post Section -->
+            <section class="result-section"  id="result-section">
+
+                <div class="section-heading">
+                    <h2>Generated Content</h2>
+                    <p>Your generated LinkedIn post will appear here.</p>
+                </div>
+
+                <div class="result-card">
+
+                    <div class="result-header">
+                        <h3>Post Preview</h3>
+                        <span id="workflow-status">Waiting for content</span>
+                    </div>
+
+                    <div id="post-content">
+                        <p>Your generated post will appear here.</p>
+                    </div>
+
+                    <div class="review-actions">
+                        <button id="approve-btn" disabled>Approve</button>
+                        <button id="revise-btn" disabled>Revise</button>
+                        <button id="reject-btn" disabled>Reject</button>
+                    </div>
+
+                    <textarea
+                        id="feedback"
+                        placeholder="Enter your revision feedback..."
+                        rows="3"
+                    ></textarea>
+
+                </div>
+
+            </section>
+
+
+            <!-- Research Section -->
+            <section class="research-section" id="research-section">
+
+                <div class="section-heading">
+                    <h2>Research & Sources</h2>
+                    <p>Information gathered by your research agent.</p>
+                </div>
+
+                <div class="research-card" id="research-content">
+                    <p>Research results will appear here after generation.</p>
+                </div>
+
+            </section>
+
+            <!-- Critic Section -->
+            <section class="critic-section">
+
+                <div class="section-heading">
+                    <h2>AI Content Review</h2>
+                    <p>Quality assessment from your content critic.</p>
+                </div>
+
+                <div class="critic-card" id="critic-content">
+                    <p>Critic feedback will appear here after generation.</p>
+                </div>
+
+            </section>
+            <!-- History Section -->
+            <section class="history-section" id="history-section">
+
+                <div class="section-heading">
+                    <h2>Content History</h2>
+                    <p>Your previously generated LinkedIn posts.</p>
+                </div>
+
+                <div id="history-list">
+                    <p>No saved posts yet.</p>
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>

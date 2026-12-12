@@ -1,3 +1,4 @@
+from .source_formatting import wrap_sources
 from pydantic import BaseModel, Field
 
 from langchain_google_genai import ChatGoogleGenerativeAI
@@ -48,6 +49,10 @@ def plan_content(
     query: str,
     analyst_analysis: str,
     research_results: list[dict],
+    content_direction : str = "",
+    target_audience: str = "",
+    content_angle: str = "",
+    content_format: str = ""
 ):
 
     research = "\n\n".join(
@@ -64,26 +69,40 @@ def plan_content(
 
     Original topic: {query}
 
+    Strategist's content direction:
+    {content_direction if content_direction else "Choose the most suitable angle based on the research and original topic."}
+
+    Strategist's target audience:
+    {target_audience if target_audience else "Determine the most appropriate audience."}
+
+    Strategist's chosen angle:
+    {content_angle if content_angle else "Choose the strongest angle based on the topic and research."}
+
+    Strategist's preferred format:
+    {content_format if content_format else "Choose the most suitable post format."}
+
     Research Analyst's analysis:
     {analyst_analysis}
 
     Research sources:
-    {research}
+    {wrap_sources(research)}
 
     Create a strategic plan for a LinkedIn post.
 
     Instructions:
-    1. Select the most compelling content angle.
+    1. Align the selected angle with the strategist's chosen angle.
     2. Define the primary objective of the post.
-    3. Identify the target audience.
-    4. Select 3-5 key points to cover.
-    5. Create a logical post structure.
-    6. Suggest a direction for the opening hook.
+    3. Focus on the strategist's intended audience.
+    4. Select 3-5 key points supported by research.
+    5. Create a logical post structure appropriate for the chosen format.
+    6. Suggest a hook that captures attention without clickbait.
     7. Suggest an appropriate call to action.
+    8. Ensure the plan reflects the content direction and format.
+    9. Do not invent facts or introduce unsupported claims.
+    10. Avoid generic or overly promotional content.
 
-    Do not invent facts or introduce unsupported claims.
-    Avoid generic or overly promotional content.
-    The plan should support an authentic, informative LinkedIn post.
+    The post should be informative, authentic, engaging and relevant
+    to its intended audience.
 
     Return the result using the defined structured output.
     """
