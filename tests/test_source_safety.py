@@ -26,7 +26,7 @@ def test_source_text_cannot_close_the_delimiter_early():
 
 
 def test_every_agent_that_reads_sources_wraps_them():
-    agents_dir = Path(__file__).parent / "src" / "linkedin_ai_agent" / "agents"
+    agents_dir = Path(__file__).parent.parent / "src" / "linkedin_ai_agent" / "agents"
 
     unwrapped = [
         file.name
