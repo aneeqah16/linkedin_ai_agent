@@ -13,6 +13,11 @@ const API_BASE_URL = "http://127.0.0.1:8000";
 const modeInput = document.getElementById("mode");
 const topicInput = document.getElementById("topic");
 
+const documentUpload = document.getElementById("document-upload");
+const documentFile = document.getElementById("document-file");
+const documentStatus = document.getElementById("document-status");
+const topicLabel = document.getElementById("topic-label");
+
 const generateBtn = document.getElementById("generate-btn");
 
 const approveBtn = document.getElementById("approve-btn");
@@ -39,12 +44,14 @@ const loadingMessage = document.getElementById("loading-message");
 
 const linkedinStatus = document.getElementById("linkedin-status");
 const linkedinConnectBtn = document.getElementById("linkedin-connect-btn");
+const postCounter = document.getElementById("post-counter");
+const progressSteps = document.getElementById("progress-steps");
 
 
 // =====================================
 // 3. STORE CURRENT WORKFLOW INFORMATION
 // =====================================
-
+let currentDocument = null;
 let currentThreadId = null;
 
 
@@ -63,6 +70,14 @@ function setReviewButtons(enabled) {
 // Display the generated post
 function displayPost(post) {
     postContent.textContent = post || "No post was generated.";
+
+    const length = (post || "").length;
+
+    postCounter.textContent = post
+        ? `${length.toLocaleString()} / 3,000 characters`
+        : "";
+
+    postCounter.classList.toggle("over-limit", length > 3000);
 }
 
 async function restoreWorkflow() {
@@ -118,6 +133,8 @@ async function restoreWorkflow() {
         updateStatus("Could not restore the previous workflow.");
     }
 }
+
+
 function displayResearch(results) {
     researchContent.innerHTML = "";
 
@@ -130,12 +147,19 @@ function displayResearch(results) {
         const researchItem = document.createElement("div");
         researchItem.className = "research-item";
 
+        const isDocument = item.origin === "document";
+
+        const badge = document.createElement("span");
+        badge.className = isDocument ? "source-badge document" : "source-badge web";
+        badge.textContent = isDocument ? "Your file" : "Web";
+
         const title = document.createElement("h3");
         title.textContent = item.title || "Untitled source";
 
         const content = document.createElement("p");
         content.textContent = item.content || "No summary available.";
 
+        researchItem.appendChild(badge);
         researchItem.appendChild(title);
         researchItem.appendChild(content);
 
@@ -233,11 +257,53 @@ function displayHistory() {
     });
 }
 function showLoading(message) {
+    resetProgress();
     loadingStatus.style.display = "block";
     loadingMessage.textContent = message;
     generateBtn.disabled = true;
 }
+const PROGRESS_STEPS = [
+    ["research_node", "Research"],
+    ["analysis_node", "Analysis"],
+    ["planner_node", "Plan"],
+    ["writer_node", "Write"],
+    ["verification", "Verify claims"],
+    ["critic_node", "Critique"],
+    ["approval_node", "Your review"]
+];
 
+function resetProgress() {
+    progressSteps.innerHTML = "";
+
+    PROGRESS_STEPS.forEach(function ([node, label]) {
+        const item = document.createElement("li");
+        item.dataset.node = node;
+        item.textContent = label;
+        progressSteps.appendChild(item);
+    });
+}
+
+// A node update means that node has finished, so the next step is now active
+function markProgress(node) {
+    const items = Array.from(progressSteps.children);
+    const index = items.findIndex(function (item) {
+        return item.dataset.node === node;
+    });
+
+    if (index === -1) {
+        return;
+    }
+
+    items.forEach(function (item, position) {
+        if (position <= index) {
+            item.className = "done";
+        } else if (position === index + 1) {
+            item.className = "active";
+        } else {
+            item.className = "";
+        }
+    });
+}
 function hideLoading() {
     loadingStatus.style.display = "none";
     generateBtn.disabled = false;
@@ -268,50 +334,127 @@ function savePostToHistory(post, topic, mode, status) {
 
 
 // Display critic feedback and scores
+function appendCritiqueList(parent, heading, items) {
+    if (!items || items.length === 0) {
+        return;
+    }
+
+    const title = document.createElement("h4");
+    title.textContent = heading;
+
+    const list = document.createElement("ul");
+
+    items.forEach(function (text) {
+        const item = document.createElement("li");
+        item.textContent = text;
+        list.appendChild(item);
+    });
+
+    parent.appendChild(title);
+    parent.appendChild(list);
+}
+
+
+// Display critic feedback and scores
 function displayCritique(critique) {
+
+    criticContent.innerHTML = "";
 
     if (!critique) {
         criticContent.textContent = "No critic feedback available.";
         return;
     }
 
+    const approved = critique.decision === "approved";
+
+    const decision = document.createElement("span");
+    decision.className = approved
+        ? "decision-badge approved"
+        : "decision-badge needs-revision";
+    decision.textContent = approved
+        ? "Critic: approved"
+        : "Critic: needs revision";
+    criticContent.appendChild(decision);
+
     const scores = [
-        ["Overall Score", critique.overall_score],
+        ["Overall", critique.overall_score],
         ["Relevance", critique.relevance_score],
         ["Insight", critique.insight_score],
         ["Structure", critique.structure_score],
-        ["Audience Fit", critique.audience_fit_score]
+        ["Audience fit", critique.audience_fit_score]
     ];
 
-    const scoreText = scores
-        .filter(([label, value]) => value !== undefined)
-        .map(([label, value]) => `${label}: ${value}/10`)
-        .join("\n");
+    const scoreGrid = document.createElement("div");
+    scoreGrid.className = "score-grid";
+
+    scores.forEach(function ([label, value]) {
+        if (value === undefined || value === null) {
+            return;
+        }
+
+        const row = document.createElement("div");
+        row.className = "score-row";
+
+        const name = document.createElement("span");
+        name.textContent = label;
+
+        const track = document.createElement("div");
+        track.className = "score-track";
+
+        const fill = document.createElement("div");
+        fill.className = "score-fill";
+        fill.style.width = `${Math.max(0, Math.min(10, value)) * 10}%`;
+        track.appendChild(fill);
+
+        const number = document.createElement("span");
+        number.textContent = `${value}/10`;
+
+        row.appendChild(name);
+        row.appendChild(track);
+        row.appendChild(number);
+        scoreGrid.appendChild(row);
+    });
+
+    criticContent.appendChild(scoreGrid);
+
+    appendCritiqueList(criticContent, "Weaknesses", critique.weaknesses);
+    appendCritiqueList(criticContent, "Strengths", critique.strengths);
+    appendCritiqueList(
+        criticContent,
+        "Improvement suggestions",
+        critique.improvement_suggestions
+    );
 
     const details = [
-        ["Factual Accuracy", critique.factual_accuracy],
+        ["Factual accuracy", critique.factual_accuracy],
         ["Relevance", critique.relevance],
-        ["Hook Quality", critique.hook_quality],
+        ["Hook quality", critique.hook_quality],
         ["Readability", critique.readability],
         ["Authenticity", critique.authenticity]
-    ];
+    ].filter(function ([label, value]) {
+        return value;
+    });
 
-    const detailText = details
-        .filter(([label, value]) => value)
-        .map(([label, value]) => `${label}:\n${value}`)
-        .join("\n\n");
+    if (details.length > 0) {
+        const wrapper = document.createElement("details");
 
-    const strengths = critique.strengths
-        ? "\n\nStrengths:\n- " + critique.strengths.join("\n- ")
-        : "";
+        const summary = document.createElement("summary");
+        summary.textContent = "Detailed assessment";
+        wrapper.appendChild(summary);
 
-    const improvements = critique.improvement_suggestions
-        ? "\n\nImprovement Suggestions:\n- " +
-          critique.improvement_suggestions.join("\n- ")
-        : "";
+        details.forEach(function ([label, value]) {
+            const paragraph = document.createElement("p");
 
-    criticContent.textContent =
-        `${scoreText}\n\n${detailText}${strengths}${improvements}`;
+            const strong = document.createElement("strong");
+            strong.textContent = `${label}: `;
+
+            paragraph.appendChild(strong);
+            paragraph.appendChild(document.createTextNode(value));
+            wrapper.appendChild(paragraph);
+        });
+
+        criticContent.appendChild(wrapper);
+    }
 }
 
 
@@ -380,6 +523,7 @@ async function sendRequest(endpoint, data) {
                 loadingMessage.textContent =
                     nodeMessages[eventData.node] ||
                     `Working on: ${eventData.node}`;
+                markProgress(eventData.node);
             }
 
             if (eventData.type === "final") {
@@ -457,7 +601,71 @@ linkedinConnectBtn.addEventListener("click", function () {
 
 });
 
+// =====================================
+// DOCUMENT MODE
+// =====================================
 
+function updateModeUI() {
+    const isDocument = modeInput.value === "document";
+
+    documentUpload.style.display = isDocument ? "block" : "none";
+
+    topicLabel.textContent = isDocument
+        ? "What should the post focus on?"
+        : "What would you like to write about?";
+
+    topicInput.placeholder = isDocument
+        ? "Example: Write a post about the key findings in this file..."
+        : "Example: Latest developments in Agentic AI...";
+}
+
+modeInput.addEventListener("change", updateModeUI);
+
+
+documentFile.addEventListener("change", async function () {
+
+    const file = documentFile.files[0];
+
+    currentDocument = null;
+
+    if (!file) {
+        documentStatus.textContent = "No file uploaded yet.";
+        return;
+    }
+
+    documentStatus.textContent = "Uploading and reading your file...";
+    generateBtn.disabled = true;
+
+    try {
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        const response = await fetch(`${API_BASE_URL}/documents`, {
+            method: "POST",
+            body: formData
+        });
+
+        if (!response.ok) {
+            const error = await response.json().catch(() => ({}));
+            throw new Error(error.detail || "Upload failed.");
+        }
+
+        currentDocument = await response.json();
+
+        documentStatus.textContent =
+            `Ready: ${currentDocument.filename} ` +
+            `(${currentDocument.chunk_count} sections)`;
+
+    } catch (error) {
+
+        documentStatus.textContent = `Upload problem: ${error.message}`;
+
+    } finally {
+
+        generateBtn.disabled = false;
+    }
+});
 
 
 // =====================================
@@ -471,6 +679,10 @@ generateBtn.addEventListener("click", async function () {
 
     if (!topic) {
         updateStatus("Please enter a topic first.");
+        return;
+    }
+    if (mode === "document" && !currentDocument) {
+        updateStatus("Please upload a file first.");
         return;
     }
 
@@ -491,10 +703,16 @@ generateBtn.addEventListener("click", async function () {
 
     try {
 
-        const result = await sendRequest("/run/stream", {
+        const requestBody = {
             mode: mode,
             user_input: topic
-        });
+        };
+
+        if (mode === "document") {
+            requestBody.document_id = currentDocument.document_id;
+        }
+
+        const result = await sendRequest("/run/stream", requestBody);
 
         currentThreadId = result.thread_id;
         localStorage.setItem("currentThreadId", currentThreadId);
@@ -628,6 +846,7 @@ rejectBtn.addEventListener("click", function () {
 // =====================================
 
 setReviewButtons(false);
+updateModeUI();
 workflowStatus.textContent = "Waiting for content";
 updateStatus("Ready to create your LinkedIn content.");
 
