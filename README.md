@@ -4,9 +4,7 @@ A LangGraph agent that researches a topic (or an uploaded file), writes a Linked
  
 > Status: personal project, runs locally. See [Limitations](#limitations) for what it does not do yet.
  
-## Screenshot
 
-### Manual Mode
 
 ## Screenshot
 
